@@ -47,7 +47,7 @@ function api(method, urlPath, body) {
 }
 
 (async () => {
-  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+  const files = execFileSync('git', ['-c', 'core.quotepath=false', 'ls-files'], { cwd: root, encoding: 'utf8' })
     .split(/\r?\n/).filter(Boolean);
   const ref = await api('GET', `${rp}/git/ref/heads/main`);
   const commit = await api('GET', `${rp}/git/commits/${ref.object.sha}`);
