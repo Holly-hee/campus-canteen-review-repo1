@@ -67,7 +67,9 @@ node tests/run.js
 
 ## 仓库权限（公开）
 
-本仓库按课程要求设置为**公开（Public）**。若推送到 Gitee / GitHub 后需要确认或切换为公开，可使用：
+本仓库按课程要求设置为**公开（Public）**，已发布到 GitHub：`https://github.com/Holly-hee/campus-canteen-review-repo1`（本地目录名为「仓库1」；GitHub 仓库名不支持中文，故采用英文名）。
+
+若推送到其他平台后需要确认或切换为公开，可使用：
 
 ```powershell
 $env:REPO_TOKEN = "<你的 Personal Access Token>"
