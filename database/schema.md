@@ -35,7 +35,28 @@
 
 ## 权限与隐私规则
 
-- 所有读写都经云函数（`cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })`），云数据库权限设为「仅管理端可读写」，禁止客户端直连集合。
+### 逐集合权限（微信云开发控制台权限设置）
+
+全部 10 个集合统一设为 **「仅管理端可读写」**（仅云函数可读写，小程序客户端不可直连）。所有业务规则集中在云函数：鉴权、角色判定、匿名过滤、审核状态、软删除、防重；开放客户端直连会导致绕过审核、查看匿名身份、篡改统计等越权。
+
+| 集合 | 权限 | 主要原因 |
+|---|---|---|
+| `user` | 仅管理端可读写 | 含 `openid`、`role`，防止客户端自行提权 |
+| `canteen` | 仅管理端可读写 | 只读目录，经 `catalog` 云函数返回 |
+| `window` | 仅管理端可读写 | 含 `admin_user_id` |
+| `dish` | 仅管理端可读写 | 含 `avg_score`/`review_count` 聚合字段，防篡改 |
+| `review` | 仅管理端可读写 | 含 `user_id`、`status`、`is_anonymous`，防绕过审核与删他人评价 |
+| `review_image` | 仅管理端可读写 | 图片元信息，随评价写入 |
+| `like_record` | 仅管理端可读写 | 点赞唯一约束，经 `interaction` 原子维护 |
+| `reply` | 仅管理端可读写 | 仅同窗口管理员可增改删 |
+| `audit_log` | 仅管理端可读写 | 审核与身份反查留痕，仅后台只读 |
+| `search_index` | 仅管理端可读写 | 仅 `catalog` 写、`search` 读 |
+
+设置路径：云开发控制台 → 数据库 → 选中集合 → 权限设置 → 「仅管理端可读写」。
+
+### 隐私与约束
+
+- 所有读写都经云函数（`cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })`），禁止客户端直连集合。
 - 匿名评价输出统一经 `sanitizeReview`：`is_anonymous = true` 时仅返回「匿名用户」，不返回 `nickname`/`avatar` 字段。
 - 反查匿名身份仅 `sys_admin` 可调用 `moderation.revealIdentity`，并写入 `audit_log`。
 - 删除评价仅软删除 `deleted_at`，保留 `audit_log`；所有统计与列表查询必须带 `deleted_at == null`。
