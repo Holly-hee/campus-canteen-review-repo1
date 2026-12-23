@@ -5,7 +5,7 @@
  *
  * 用法：
  *   $env:GITHUB_TOKEN = "<Personal Access Token，勾选 repo 权限>"
- *   node scripts/push-to-github-api.js [--repo campus-canteen-review]
+ *   node scripts/push-to-github-api.js [--repo campus-canteen-review-repo1]
  */
 const fs = require('fs');
 const path = require('path');
@@ -19,16 +19,15 @@ if (!token) {
 
 const args = process.argv.slice(2);
 const repoIdx = args.indexOf('--repo');
-const requestedRepo = repoIdx >= 0 ? args[repoIdx + 1] : '仓库1';
+const requestedRepo = repoIdx >= 0 ? args[repoIdx + 1] : 'campus-canteen-review-repo1';
 const root = path.resolve(__dirname, '..');
 const IGNORE = new Set(['.git', 'node_modules', 'project.private.config.json']);
-const API = 'api.github.com';
 
 function api(method, urlPath, body) {
   return new Promise((resolve, reject) => {
     const data = body === undefined ? null : Buffer.from(JSON.stringify(body), 'utf8');
     const req = https.request({
-      hostname: API,
+      hostname: 'api.github.com',
       path: urlPath,
       method,
       headers: {
@@ -70,31 +69,21 @@ function collectFiles(dir, rel = '') {
   return out;
 }
 
-function isValidGitHubRepoName(name) {
-  return /^[A-Za-z0-9._-]+$/.test(name);
-}
-
 async function createPublicRepo(name) {
-  try {
-    return await api('POST', '/user/repos', {
-      name,
-      private: false,
-      auto_init: false,
-      description: '校园食堂菜品评价小程序（1组 · 阶段②设计与实现）',
-    });
-  } catch (e) {
-    if (!isValidGitHubRepoName(name) && /422|name/i.test(e.message)) {
-      const fallback = 'campus-canteen-review-repo1';
-      console.warn(`GitHub 仓库名不支持中文「${name}」，自动改用「${fallback}」`);
-      return await api('POST', '/user/repos', {
-        name: fallback,
-        private: false,
-        auto_init: false,
-        description: '校园食堂菜品评价小程序（1组 · 阶段②设计与实现）',
-      });
-    }
-    throw e;
+  if (!/^[A-Za-z0-9._-]+$/.test(name)) {
+    throw new Error(`仓库名「${name}」含 GitHub 不支持的字符，请使用 --repo 指定英文名称`);
   }
+  const repoObj = await api('POST', '/user/repos', {
+    name,
+    private: false,
+    auto_init: true,
+    description: '校园食堂菜品评价小程序（1组 · 阶段②设计与实现）',
+  });
+  if (repoObj.name !== name) {
+    await api('DELETE', `/repos/${encodeURIComponent(repoObj.owner.login)}/${encodeURIComponent(repoObj.name)}`).catch(() => {});
+    throw new Error(`GitHub 将仓库名「${name}」改写为「${repoObj.name}」，已删除该仓库，请换用英文名`);
+  }
+  return repoObj;
 }
 
 (async () => {
@@ -105,7 +94,11 @@ async function createPublicRepo(name) {
   const repoObj = await createPublicRepo(requestedRepo);
   const repo = repoObj.name;
   const repoPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-  console.log(`已创建仓库：${owner}/${repo}，private=${repoObj.private}`);
+  const branch = repoObj.default_branch || 'main';
+  console.log(`已创建公开仓库：${owner}/${repo}（private=${repoObj.private}，默认分支=${branch}）`);
+
+  const baseRef = await api('GET', `${repoPath}/git/ref/heads/${encodeURIComponent(branch)}`);
+  const baseCommit = await api('GET', `${repoPath}/git/commits/${baseRef.object.sha}`);
 
   const files = collectFiles(root);
   console.log(`准备上传 ${files.length} 个文件…`);
@@ -121,13 +114,13 @@ async function createPublicRepo(name) {
     }
   }
 
-  const treeObj = await api('POST', `${repoPath}/git/trees`, { tree });
+  const treeObj = await api('POST', `${repoPath}/git/trees`, { base_tree: baseCommit.tree.sha, tree });
   const commit = await api('POST', `${repoPath}/git/commits`, {
     message: 'feat: 校园食堂菜品评价小程序阶段2设计与实现',
     tree: treeObj.sha,
+    parents: [baseCommit.sha],
   });
-  await api('POST', `${repoPath}/git/refs`, { ref: 'refs/heads/main', sha: commit.sha });
-  try { await api('PATCH', repoPath, { default_branch: 'main' }); } catch (_) {}
+  await api('PATCH', `${repoPath}/git/refs/heads/${encodeURIComponent(branch)}`, { sha: commit.sha });
 
   gitRemote(owner, repo, token);
   console.log(`完成：${repoObj.html_url}（公开：${!repoObj.private}）`);
@@ -138,9 +131,6 @@ async function createPublicRepo(name) {
 
 function gitRemote(owner, repo, tok) {
   const { execFileSync } = require('child_process');
-  try {
-    execFileSync('git', ['remote', 'remove', 'origin'], { cwd: root, stdio: 'ignore' });
-  } catch (_) {}
-  execFileSync('git', ['remote', 'add', 'origin', `https://${tok}@github.com/${owner}/${repo}.git`], { cwd: root });
-  execFileSync('git', ['remote', 'set-url', 'origin', `https://github.com/${owner}/${repo}.git`], { cwd: root });
+  try { execFileSync('git', ['remote', 'remove', 'origin'], { cwd: root, stdio: 'ignore' }); } catch (_) {}
+  execFileSync('git', ['remote', 'add', 'origin', `https://github.com/${owner}/${repo}.git`], { cwd: root });
 }
