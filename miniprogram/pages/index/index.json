@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "食堂菜品评价",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index"
+  }
+}

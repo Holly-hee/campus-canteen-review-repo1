@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="section-title">我发布的评价（{{list.length}}）</view>
+  <empty-state wx:if="{{!loading && !list.length}}" text="还没有发布过评价" icon="📝" />
+  <view wx:for="{{list}}" wx:key="review_id">
+    <view class="dish-link" data-id="{{item.dish_id}}" bindtap="goDish">菜品：{{item.dish_name}} ›</view>
+    <review-card review="{{item}}" showDelete="{{true}}" bind:delete="onDelete" />
+  </view>
+</view>

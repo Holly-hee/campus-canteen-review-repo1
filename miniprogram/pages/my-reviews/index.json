@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "我的评价",
+  "usingComponents": {
+    "review-card": "/components/review-card/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

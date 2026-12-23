@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "窗口菜品",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index"
+  }
+}

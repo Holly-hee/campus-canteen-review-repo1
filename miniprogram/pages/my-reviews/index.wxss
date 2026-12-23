@@ -1,0 +1,2 @@
+.section-title { font-size: 30rpx; font-weight: 600; margin: 8rpx 4rpx 20rpx; }
+.dish-link { color: #E64A19; font-size: 24rpx; margin: 16rpx 8rpx 8rpx; }

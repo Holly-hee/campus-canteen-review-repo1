@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/windows/index",
+    "pages/dish/index",
+    "pages/publish/index",
+    "pages/search/index",
+    "pages/my-reviews/index",
+    "pages/hot-list/index",
+    "pages/login/index"
+  ],
+  "subPackages": [
+    {
+      "root": "packageAdmin",
+      "pages": [
+        "merchant/index",
+        "admin/index"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FF7043",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "食堂菜品评价",
+    "backgroundColor": "#F7F7F9",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#8A8F99",
+    "selectedColor": "#FF7043",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/hot-list/index", "text": "好评榜" },
+      { "pagePath": "pages/my-reviews/index", "text": "我的评价" },
+      { "pagePath": "pages/login/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

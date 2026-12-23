@@ -1,0 +1,48 @@
+<view class="review-card" wx:if="{{review}}">
+  <view class="row between">
+    <view class="row">
+      <view class="avatar">{{avatarChar}}</view>
+      <view>
+        <view class="row">
+          <text class="nick">{{displayName}}</text>
+          <text class="tag {{statusClass}}" wx:if="{{review.status !== 'approved'}}">{{statusText}}</text>
+        </view>
+        <view class="muted time">{{timeText}}</view>
+      </view>
+    </view>
+    <view class="score">★ {{review.score}}.0</view>
+  </view>
+
+  <view class="content">{{review.content}}</view>
+
+  <view class="imgs" wx:if="{{review.image_file_ids.length}}">
+    <image wx:for="{{review.image_file_ids}}" wx:key="*this" src="{{item}}" mode="aspectFill" class="review-img" data-src="{{item}}" bindtap="previewImage" />
+  </view>
+
+  <view class="reject" wx:if="{{review.status === 'rejected' && review.reject_reason}}">
+    驳回原因：{{review.reject_reason}}
+  </view>
+
+  <view class="row between actions">
+    <view class="row">
+      <view class="like-btn {{liked ? 'liked' : ''}}" bindtap="onLike" wx:if="{{review.status === 'approved'}}">
+        {{liked ? '♥' : '♡'}} {{review.like_count || 0}}
+      </view>
+      <view class="reply-btn" wx:if="{{showReplyInput}}" bindtap="onReplyAdd">回复</view>
+    </view>
+    <view class="del-btn" wx:if="{{review.can_delete && showDelete}}" bindtap="onDelete">删除</view>
+  </view>
+
+  <view class="replies" wx:if="{{replyList.length}}">
+    <view class="reply-item" wx:for="{{replyList}}" wx:key="reply_id">
+      <view class="row between">
+        <text class="reply-label">窗口回复 · {{item.timeText}}</text>
+        <view class="row" wx:if="{{showReplyActions}}">
+          <text class="op" data-id="{{item.reply_id}}" data-content="{{item.content}}" bindtap="onReplyEdit">编辑</text>
+          <text class="op danger" data-id="{{item.reply_id}}" bindtap="onReplyDelete">删除</text>
+        </view>
+      </view>
+      <view class="reply-content">{{item.content}}</view>
+    </view>
+  </view>
+</view>

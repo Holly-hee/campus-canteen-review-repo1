@@ -1,0 +1,14 @@
+.tabs { display: flex; background: #fff; border-radius: 16rpx; padding: 8rpx; margin-bottom: 24rpx; }
+.tab { flex: 1; text-align: center; padding: 18rpx 0; font-size: 28rpx; color: #6A707B; border-radius: 12rpx; }
+.tab.active { background: #FF7043; color: #fff; font-weight: 600; }
+.label { font-size: 27rpx; font-weight: 600; margin: 22rpx 0 12rpx; }
+.field { background: #FAFAFC; border: 2rpx solid #ECEEF2; border-radius: 12rpx; height: 80rpx; padding: 0 20rpx; font-size: 28rpx; }
+.img-grid { display: flex; flex-wrap: wrap; }
+.img-box, .img-add { width: 160rpx; height: 160rpx; border-radius: 12rpx; margin: 0 16rpx 16rpx 0; }
+.img-add { background: #F5F6F8; color: #B0B5BF; font-size: 56rpx; display: flex; align-items: center; justify-content: center; }
+.img-preview { width: 100%; height: 100%; border-radius: 12rpx; }
+.tip { margin-top: 8rpx; }
+.err { color: #E53E3E; font-size: 24rpx; margin: 14rpx 0; }
+.submit { margin-top: 28rpx; }
+.filter-row { display: flex; margin-bottom: 20rpx; }
+.dish-link { color: #E64A19; font-size: 24rpx; margin: 14rpx 8rpx 8rpx; }
