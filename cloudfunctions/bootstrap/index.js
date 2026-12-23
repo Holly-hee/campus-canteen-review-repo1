@@ -38,9 +38,25 @@ async function upsert(collectionName, key, doc) {
   }
 }
 
+const COLLECTIONS = [
+  'user', 'canteen', 'window', 'dish', 'review', 'review_image',
+  'like_record', 'reply', 'audit_log', 'search_index',
+];
+
 exports.main = async () => {
   const viewer = await getViewer();
   if (!viewer) return fail(CODE.UNAUTHORIZED, '无法获取微信身份，请先打开小程序完成登录');
+
+  // 自动创建全部集合（已存在则忽略）
+  const created = [];
+  for (const name of COLLECTIONS) {
+    try {
+      await db.createCollection(name);
+      created.push(name);
+    } catch (e) {
+      if (!/already exists|exist|已存在/i.test(String(e.message || e))) throw e;
+    }
+  }
 
   // 将当前调用者提升为 sys_admin，便于立即体验审核台与工作台
   await db.collection('user').where({ user_id: viewer.user_id }).update({
@@ -79,6 +95,7 @@ exports.main = async () => {
     windows: WINDOWS.length,
     dishes: DISHES.length,
     reviews_imported: imported,
+    collections_created: created,
     admin_user_id: viewer.user_id,
   });
 };
