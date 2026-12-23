@@ -5,7 +5,7 @@ const { formatTime } = require('../../utils/format');
 Page({
   data: { tab: 'pending', pending: [], logs: [], loading: false },
   onShow() {
-    if (!auth.requireLogin('/pages/admin/index')) return;
+    if (!auth.requireLogin('/packageAdmin/admin/index')) return;
     const user = auth.getSession();
     if (user.role !== 'sys_admin') {
       wx.showToast({ title: '无后台审核权限', icon: 'none' });

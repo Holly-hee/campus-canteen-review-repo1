@@ -20,10 +20,16 @@ exports.main = async (event = {}) => {
   }).limit(1).get();
 
   if (existing.data.length) {
-    await db.collection('like_record').where({ like_id: existing.data[0].like_id }).remove();
-    await db.collection('review').where({ review_id }).update({ data: { like_count: _.inc(-1) } });
+    const removed = await db.collection('like_record').where({ like_id: existing.data[0].like_id }).remove();
+    if (removed.stats && removed.stats.removed > 0) {
+      await db.collection('review').where({ review_id }).update({ data: { like_count: _.inc(-1) } });
+    }
     const after = await db.collection('review').where({ review_id }).limit(1).get();
-    return ok({ liked: false, like_count: Math.max(0, after.data[0].like_count) });
+    const likeCount = Math.max(0, Number(after.data[0].like_count || 0));
+    if (likeCount !== after.data[0].like_count) {
+      await db.collection('review').where({ review_id }).update({ data: { like_count: likeCount } });
+    }
+    return ok({ liked: false, like_count: likeCount });
   }
 
   try {

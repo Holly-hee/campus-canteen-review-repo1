@@ -3,11 +3,23 @@
     <view class="title">{{windowInfo.name || '窗口菜品'}}</view>
     <view class="muted">{{windowInfo.canteenName}} · 共 {{dishes.length}} 道已上架菜品</view>
   </view>
+  <view class="filter-bar" wx:if="{{!loading && allDishes.length}}">
+    <scroll-view scroll-x class="chips">
+      <view class="chip {{sortBy === item.key ? 'active' : ''}}"
+        wx:for="{{sortOptions}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="setSort">{{item.label}}</view>
+    </scroll-view>
+    <scroll-view scroll-x class="chips price-chips">
+      <view class="chip {{priceRange === item.key ? 'active' : ''}}"
+        wx:for="{{priceOptions}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="setPrice">{{item.label}}</view>
+    </scroll-view>
+  </view>
   <view class="skeleton-card" wx:if="{{loading}}">
     <view class="skeleton sk-line"></view>
     <view class="skeleton sk-line"></view>
   </view>
-  <empty-state wx:elif="{{!dishes.length}}" text="该窗口暂无上架菜品" />
+  <empty-state wx:elif="{{!dishes.length}}" text="{{allDishes.length ? '当前筛选条件下暂无菜品' : '该窗口暂无上架菜品'}}" />
   <view class="card dish-row" wx:for="{{dishes}}" wx:key="dish_id"
     data-id="{{item.dish_id}}" bindtap="goDish">
     <view class="dish-thumb">{{item.firstChar}}</view>

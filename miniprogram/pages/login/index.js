@@ -46,6 +46,6 @@ Page({
     });
   },
   goMine() { wx.switchTab({ url: '/pages/my-reviews/index' }); },
-  goMerchant() { wx.navigateTo({ url: '/pages/merchant/index' }); },
-  goAdmin() { wx.navigateTo({ url: '/pages/admin/index' }); },
+  goMerchant() { wx.navigateTo({ url: '/packageAdmin/merchant/index' }); },
+  goAdmin() { wx.navigateTo({ url: '/packageAdmin/admin/index' }); },
 });

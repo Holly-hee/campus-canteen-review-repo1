@@ -20,16 +20,20 @@
 │   ├── app.js / app.json / app.wxss
 │   ├── utils/                     # cloud、auth、draft、format（Platform 支撑）
 │   ├── components/                # review-card、empty-state
-│   └── pages/                     # index、windows、dish、publish、search、my-reviews、
-│                                  # hot-list、login、merchant、admin
+│   ├── pages/                     # index、windows、dish、publish、search、my-reviews、hot-list、login
+│   └── packageAdmin/              # 管理端分包：merchant（窗口工作台）、admin（审核台）
 ├── cloudfunctions/                # 微信云开发云函数（Node.js 16）
 │   ├── _shared/index.js           # 公共库：鉴权、校验、匿名过滤、统计重算、审核留痕
 │   ├── login / catalog / review / interaction / search
 │   ├── rank / moderation / merchant / initData
-│   └── scripts/build-cloudfunctions.js 的同步产物 common/
+│   └── */common/index.js          # 由 scripts/build-cloudfunctions.js 同步生成
 ├── scripts/
 │   ├── build-cloudfunctions.js    # 同步 _shared 到各云函数并生成 package.json
-│   └── set-repo-public.ps1        # 将远端仓库权限设置为「公开」的辅助脚本
+│   ├── set-repo-public.ps1        # 将远端仓库权限设置为「公开」的辅助脚本
+│   └── push-to-github-api.js      # 通过 GitHub API 创建公开仓库并推送（绕开 github.com 不可达）
+├── tests/
+│   ├── mock-wx-server-sdk.js      # 内存版云开发模拟环境
+│   └── run.js                     # 核心验收标准回归测试（40 条断言）
 ├── project.config.json
 ├── sitemap.json
 └── LICENSE                        # MIT License
@@ -42,6 +46,14 @@
 3. 在项目根目录执行 `node scripts/build-cloudfunctions.js`，然后右键每个云函数目录 →「上传并部署：云端安装依赖」。
 4. 部署 `initData` 云函数，将 `user` 集合中测试账号的 `role` 改为 `sys_admin` 后调用 `initData`（初始化食堂、窗口、菜品与搜索索引）；可将示例评价 `database/seed-sample.json` 导入 `review` 集合用于演示好评榜与差评筛选。
 5. 编译运行，按角色体验全部流程。
+
+## 本地回归测试
+
+无需微信开发者工具，可直接用内存模拟云环境验证核心验收逻辑（提交校验、指纹去重、幂等、审核与统计、点赞、软删除、好评榜、窗口工作台、匿名与审计）：
+
+```bash
+node tests/run.js
+```
 
 ## 核心设计要点
 

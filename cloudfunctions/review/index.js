@@ -60,6 +60,15 @@ async function submit(event, viewer) {
   }
   const dish = await db.collection('dish').where({ dish_id: event.dish_id }).limit(1).get();
   if (!dish.data[0]) return fail(CODE.NOT_FOUND, '菜品不存在');
+  if (dish.data[0].status !== 'on') return fail(CODE.INVALID, '该菜品已下架，暂不可评价');
+
+  if (event.idempotency_key) {
+    const idem = await db.collection('review').where({
+      user_id: viewer.user_id,
+      idempotency_key: event.idempotency_key,
+    }).limit(1).get();
+    if (idem.data.length) return ok({ review_id: idem.data[0].review_id, status: idem.data[0].status, duplicate: true });
+  }
 
   const fingerprint = `${score}|${normalizeContent(content)}`;
   const since = new Date(Date.now() - 24 * 3600 * 1000);
@@ -73,14 +82,6 @@ async function submit(event, viewer) {
   }).limit(1).get();
   if (dup.data.length) {
     return fail(CODE.DUPLICATE, '请勿重复评价', { field: 'content' });
-  }
-
-  if (event.idempotency_key) {
-    const idem = await db.collection('review').where({
-      user_id: viewer.user_id,
-      idempotency_key: event.idempotency_key,
-    }).limit(1).get();
-    if (idem.data.length) return ok({ review_id: idem.data[0].review_id, status: idem.data[0].status, duplicate: true });
   }
 
   const { fileIds, records } = await uploadImages(event.images || []);

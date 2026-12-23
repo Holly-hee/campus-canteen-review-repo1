@@ -8,10 +8,10 @@ Page({
     reviews: [], onlyBad: false, loading: false,
   },
   onShow() {
-    if (!auth.requireLogin('/pages/merchant/index')) return;
+    if (!auth.requireLogin('/packageAdmin/merchant/index')) return;
     const user = auth.getSession();
     if (user.role === 'sys_admin') {
-      wx.redirectTo({ url: '/pages/admin/index' });
+      wx.redirectTo({ url: '/packageAdmin/admin/index' });
       return;
     }
     if (this.data.tab === 'reviews') this.loadReviews();
@@ -87,7 +87,7 @@ Page({
       wx.showToast({ title: e.message || '加载失败', icon: 'none' });
     }
   },
-  async replyAction(payload, action) {
+  async replyAction(payload) {
     try {
       await call('merchant', { action: 'reply', ...payload });
       await this.loadReviews();
@@ -103,7 +103,7 @@ Page({
       placeholderText: '输入回复内容（≤300字）',
       success: (res) => {
         if (!res.confirm || !res.content) return;
-        this.replyAction({ review_id: e.detail.review.review_id, action: 'add', content: res.content }, 'reply');
+        this.replyAction({ review_id: e.detail.review.review_id, op: 'add', content: res.content });
       },
     });
   },
@@ -114,7 +114,7 @@ Page({
       content: e.detail.content,
       success: (res) => {
         if (!res.confirm || !res.content) return;
-        this.replyAction({ review_id: e.detail.review.review_id, reply_id: e.detail.reply_id, action: 'edit', content: res.content }, 'reply');
+        this.replyAction({ review_id: e.detail.review.review_id, reply_id: e.detail.reply_id, op: 'edit', content: res.content });
       },
     });
   },
@@ -124,7 +124,7 @@ Page({
       content: '确认删除该条回复？',
       success: (res) => {
         if (!res.confirm) return;
-        this.replyAction({ review_id: e.detail.review.review_id, reply_id: e.detail.reply_id, action: 'delete' }, 'reply');
+        this.replyAction({ review_id: e.detail.review.review_id, reply_id: e.detail.reply_id, op: 'delete' });
       },
     });
   },

@@ -3,7 +3,9 @@ const {
   fetchAll, sanitizeReview, rebuildDishStat, recordAudit,
 } = require('./common');
 
-async function listPending() {
+async function listPending(viewer) {
+  const authErr = requireRole(viewer, ['sys_admin']);
+  if (authErr) return authErr;
   const list = await fetchAll('review', { status: 'pending', deleted_at: _.eq(null) }, 'created_at', 'desc');
   const dishes = await fetchAll('dish', {});
   const dishMap = {};
@@ -30,6 +32,7 @@ async function decide(event, viewer) {
   const res = await db.collection('review').where({ review_id: event.review_id }).limit(1).get();
   const review = res.data[0];
   if (!review) return fail(CODE.NOT_FOUND, '评价不存在');
+  if (review.status !== 'pending') return fail(CODE.INVALID, '该评价已审核，不能重复操作');
   await db.collection('review').where({ review_id: event.review_id }).update({
     data: { status: result, reject_reason: result === 'rejected' ? reason : '' },
   });
@@ -38,7 +41,9 @@ async function decide(event, viewer) {
   return ok({ review_id: event.review_id, status: result, reject_reason: reason, stat });
 }
 
-async function listAuditLog() {
+async function listAuditLog(viewer) {
+  const authErr = requireRole(viewer, ['sys_admin']);
+  if (authErr) return authErr;
   const list = await fetchAll('audit_log', {}, 'created_at', 'desc');
   return ok({ list });
 }
@@ -62,9 +67,9 @@ async function revealIdentity(event, viewer) {
 exports.main = async (event = {}) => {
   const viewer = await getViewer();
   switch (event.action) {
-    case 'listPending': return listPending();
+    case 'listPending': return listPending(viewer);
     case 'decide': return decide(event, viewer);
-    case 'listAuditLog': return listAuditLog();
+    case 'listAuditLog': return listAuditLog(viewer);
     case 'revealIdentity': return revealIdentity(event, viewer);
     default: return fail(CODE.INVALID, '未知 action');
   }

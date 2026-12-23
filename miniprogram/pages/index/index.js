@@ -58,9 +58,9 @@ Page({
   },
   goWorkbench() {
     const user = auth.getSession();
-    if (!auth.requireLogin('/pages/merchant/index')) return;
-    if (user.role === 'sys_admin') wx.navigateTo({ url: '/pages/admin/index' });
-    else if (user.role === 'window_admin') wx.navigateTo({ url: '/pages/merchant/index' });
+    if (!auth.requireLogin('/packageAdmin/merchant/index')) return;
+    if (user.role === 'sys_admin') wx.navigateTo({ url: '/packageAdmin/admin/index' });
+    else if (user.role === 'window_admin') wx.navigateTo({ url: '/packageAdmin/merchant/index' });
     else wx.showToast({ title: '当前为学生账号，无工作台权限', icon: 'none' });
   },
 });

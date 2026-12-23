@@ -59,7 +59,7 @@ async function reply(event, viewer) {
   const win = await getOwnWindow(viewer, dish.data[0] ? dish.data[0].window_id : '');
   if (!win) return fail(CODE.FORBIDDEN, '仅同一窗口管理员可操作回复');
 
-  const action = event.action || 'add';
+  const action = event.op || 'add';
   if (action === 'add') {
     const content = String(event.content || '').trim();
     if (!content) return fail(CODE.INVALID, '请填写回复内容', { field: 'content' });
@@ -105,6 +105,7 @@ exports.main = async (event = {}) => {
   switch (event.action) {
     case 'addDish': return addDish(event, viewer);
     case 'getWindowReviews': return getWindowReviews(event, viewer);
+    case 'badReviews': return getWindowReviews({ ...event, onlyBad: true }, viewer);
     case 'reply': return reply(event, viewer);
     default: return fail(CODE.INVALID, '未知 action');
   }
