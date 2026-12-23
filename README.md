@@ -39,13 +39,14 @@
 └── LICENSE                        # MIT License
 ```
 
-## 快速开始
+## 快速开始（让首页出现真实数据）
 
-1. 用微信开发者工具打开本目录（`project.config.json` 中 `appid` 为 `touristappid`，请替换为自己的小程序 AppID）。
-2. 开通「微信云开发」，创建环境，并在云开发控制台按 `database/schema.md` 创建集合与索引（集合权限设为「仅管理端可读写」）。
-3. 在项目根目录执行 `node scripts/build-cloudfunctions.js`，然后右键每个云函数目录 →「上传并部署：云端安装依赖」。
-4. 部署 `initData` 云函数，将 `user` 集合中测试账号的 `role` 改为 `sys_admin` 后调用 `initData`（初始化食堂、窗口、菜品与搜索索引）；可将示例评价 `database/seed-sample.json` 导入 `review` 集合用于演示好评榜与差评筛选。
-5. 编译运行，按角色体验全部流程。
+1. 用微信开发者工具打开本目录（已内置 AppID；如需换用自己的小程序，修改 `project.config.json` 的 `appid`）。
+2. 点工具栏「**云开发**」→ 开通并创建一个云环境（如 `cloud1`）。此时若首页显示「0 个窗口 / 暂无已上架窗口」、控制台报云函数未找到，属正常现象，完成后续步骤即可。
+3. 在云开发控制台 →「数据库」按 `database/schema.md` 创建集合与索引（`canteen`、`window`、`dish`、`review`、`review_image`、`like_record`、`reply`、`audit_log`、`search_index`、`user`；集合权限设为「仅管理端可读写」）。
+4. 右键 `cloudfunctions` 下**每个云函数目录** →「上传并部署：云端安装依赖」（`_shared` 不是云函数，无需部署；`common` 已随代码同步）。需部署：`bootstrap`、`login`、`catalog`、`review`、`interaction`、`search`、`rank`、`moderation`、`merchant`、`initData`。
+5. **一键初始化**：右键 `cloudfunctions/bootstrap` →「上传并部署」后在云函数列表点「测试」执行（或用开发者工具云函数测试面板调用 `bootstrap`）。它会一次性写入 3 个食堂、6 个窗口、9 道菜品、搜索索引与 16 条示例评价，并把当前微信用户提升为 `sys_admin`。
+6. 回到模拟器点「编译」，首页即可看到食堂与窗口，好评榜、搜索、详情、审核台、工作台均可完整体验。
 
 ## 本地回归测试
 

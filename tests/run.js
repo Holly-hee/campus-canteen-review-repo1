@@ -144,6 +144,19 @@ async function main() {
   const logs = (await call('moderation', { action: 'listAuditLog' })).data.list;
   assert(logs.some((l) => l.result === 'reveal_identity'), '反查写入审计日志（第20条）');
 
+  // 一键引导初始化（bootstrap）
+  mock.reset();
+  setOpenid('oid_bootstrap');
+  await call('login', {});
+  const boot = await call('bootstrap', {});
+  assert(boot.code === 0 && boot.data.windows === 6 && boot.data.dishes === 9 && boot.data.reviews_imported === 16,
+    'bootstrap 一键初始化目录与示例评价');
+  const bootHot = (await call('rank', { action: 'hotList' })).data.list;
+  assert(bootHot.length >= 4 && bootHot[0].dish_id === 'd4', 'bootstrap 后好评榜与统计就绪');
+  const bootAdmin = (await call('login', {})).data;
+  assert(bootAdmin.role === 'sys_admin', 'bootstrap 将当前用户提升为 sys_admin');
+  assert((await call('merchant', { action: 'badReviews', window_id: 'w5' })).code === 0, 'bootstrap 后差评口径可用');
+
   console.log(`全部通过：${passed} 条断言`);
 }
 
