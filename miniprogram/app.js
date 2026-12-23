@@ -12,9 +12,13 @@ App({
     }
     wx.cloud.init({ traceUser: true });
     this.globalData.env = wx.cloud.CURRENT_ENV || '';
-    auth.restoreSession();
+    if (auth.wasLoggedOut()) {
+      setTimeout(() => wx.reLaunch({ url: '/pages/login/index' }), 50);
+    } else {
+      auth.restoreSession();
+    }
   },
   onShow() {
-    auth.restoreSession();
+    if (!auth.wasLoggedOut()) auth.restoreSession();
   },
 });
