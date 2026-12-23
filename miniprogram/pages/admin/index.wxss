@@ -1,0 +1,10 @@
+.tabs { display: flex; background: #fff; border-radius: 16rpx; padding: 8rpx; margin-bottom: 24rpx; }
+.tab { flex: 1; text-align: center; padding: 18rpx 0; font-size: 28rpx; color: #6A707B; border-radius: 12rpx; }
+.tab.active { background: #FF7043; color: #fff; font-weight: 600; }
+.dish-name { color: #E64A19; font-size: 25rpx; margin-bottom: 14rpx; font-weight: 600; }
+.ops { margin-top: 18rpx; }
+.pass { flex: 1; margin-right: 16rpx; }
+.reject { flex: 1; background: #FDECEC; color: #C53030; margin-right: 16rpx; }
+.reveal { font-size: 24rpx; color: #6A707B; padding: 0 8rpx; }
+.log-item { font-size: 25rpx; }
+.log-line { margin-top: 10rpx; color: #444; }

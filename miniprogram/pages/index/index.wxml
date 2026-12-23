@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">今天吃什么？</view>
+    <view class="hero-sub">看看同学真实评价，少踩雷、多吃好菜</view>
+    <view class="search-bar" bindtap="goSearch">
+      <text class="search-icon">🔍</text>
+      <text class="search-ph">搜索菜品名或窗口名</text>
+    </view>
+  </view>
+
+  <view class="quick-row">
+    <view class="quick" bindtap="goHot"><text class="q-icon">🏆</text><text>好评榜</text></view>
+    <view class="quick" bindtap="goMine"><text class="q-icon">📝</text><text>我的评价</text></view>
+    <view class="quick" bindtap="goWorkbench"><text class="q-icon">🛠️</text><text>{{workbenchLabel}}</text></view>
+  </view>
+
+  <view class="section-title">选择食堂</view>
+  <scroll-view scroll-x class="chips" wx:if="{{canteens.length}}">
+    <view wx:for="{{canteens}}" wx:key="canteen_id"
+      class="chip {{item.canteen_id === activeCanteenId ? 'active' : ''}}"
+      data-id="{{item.canteen_id}}" bindtap="selectCanteen">{{item.name}}</view>
+  </scroll-view>
+
+  <view class="section-title">
+    <text>已上架窗口</text>
+    <text class="muted">{{windows.length}} 个</text>
+  </view>
+
+  <view class="skeleton-card" wx:if="{{loading}}">
+    <view class="skeleton sk-line"></view>
+    <view class="skeleton sk-line short"></view>
+  </view>
+  <empty-state wx:elif="{{!windows.length}}" text="暂无已上架窗口" />
+  <view class="card window-card" wx:for="{{windows}}" wx:key="window_id"
+    data-id="{{item.window_id}}" data-canteen="{{item.canteen_id}}" bindtap="goWindow">
+    <view class="row between">
+      <view class="row">
+        <view class="win-no">{{item.sort_no}}</view>
+        <view>
+          <view class="title">{{item.name}}</view>
+          <view class="muted">{{item.canteenName}}</view>
+        </view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+</view>

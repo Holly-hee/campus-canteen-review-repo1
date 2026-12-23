@@ -1,0 +1,11 @@
+.hero-name { font-size: 38rpx; }
+.price { color: #E64A19; font-size: 40rpx; font-weight: 700; }
+.stat-bar { display: flex; align-items: center; margin-top: 28rpx; padding-top: 24rpx; border-top: 1rpx solid #ECEEF2; }
+.stat-item { flex: 1; }
+.stat-num { font-size: 36rpx; font-weight: 700; color: #FF8F00; }
+.publish-btn { width: 240rpx; height: 76rpx; line-height: 76rpx; font-size: 27rpx; margin: 0; }
+.section-title { font-size: 30rpx; font-weight: 600; margin: 28rpx 4rpx 16rpx; }
+.skeleton-box { background: #fff; border-radius: 20rpx; padding: 28rpx; }
+.sk-title { height: 44rpx; width: 50%; margin-bottom: 20rpx; }
+.sk-line { height: 28rpx; width: 70%; margin-bottom: 28rpx; }
+.sk-card { height: 240rpx; }

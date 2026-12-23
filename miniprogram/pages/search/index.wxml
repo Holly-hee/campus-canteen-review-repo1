@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="search-wrap">
+    <input class="search-input" value="{{keyword}}" placeholder="输入菜品名或窗口名"
+      confirm-type="search" bindinput="onInput" bindconfirm="doSearch" focus="{{true}}" />
+    <view class="search-btn" bindtap="doSearch">搜索</view>
+  </view>
+  <view class="result-tip" wx:if="{{searched}}">共找到 {{list.length}} 条结果</view>
+  <empty-state wx:if="{{searched && !list.length}}" text="暂无结果" icon="🔎" />
+  <view class="card result-row" wx:for="{{list}}" wx:key="doc"
+    data-type="{{item.type}}" data-id="{{item.id}}" data-wid="{{item.window_id}}" data-cid="{{item.canteen_id}}"
+    bindtap="openResult">
+    <view class="type-tag">{{item.type === 'dish' ? '菜品' : '窗口'}}</view>
+    <view class="result-name">{{item.name}}</view>
+    <text class="arrow">›</text>
+  </view>
+</view>

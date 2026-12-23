@@ -1,0 +1,54 @@
+<view class="page">
+  <view class="card">
+    <view class="dish-name">{{dishName}}</view>
+    <view class="label">整体评分 <text class="req">*</text></view>
+    <view class="stars">
+      <view wx:for="{{stars}}" wx:key="*this"
+        class="star {{item <= score ? 'on' : ''}}"
+        data-score="{{item}}" bindtap="onStar">★</view>
+      <text class="score-desc">{{scoreDesc}}</text>
+    </view>
+
+    <view class="label">评价内容 <text class="req">*</text></view>
+    <textarea class="content-input {{contentError ? 'err' : ''}}"
+      value="{{content}}"
+      focus="{{contentFocus}}"
+      placeholder="说说这道菜的味道、分量、价格或排队情况…"
+      bindinput="onInput"
+      bindblur="onBlur" />
+    <view class="row between counter-line">
+      <text class="err-text" wx:if="{{contentError}}">{{contentError}}</text>
+      <text class="muted" wx:else>请填写真实感受</text>
+      <text class="counter {{charCount > 300 ? 'over' : ''}}">{{charCount}}/300</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="label">上传图片（选填）</view>
+    <view class="img-grid">
+      <view class="img-box" wx:for="{{images}}" wx:key="path">
+        <image src="{{item.path}}" mode="aspectFill" class="img-preview" data-index="{{index}}" bindtap="removeImage" />
+        <view class="img-del" data-index="{{index}}" bindtap="removeImage">×</view>
+      </view>
+      <view class="img-add" wx:if="{{images.length < 3}}" bindtap="chooseImages">＋</view>
+    </view>
+    <view class="muted tip">支持jpg/png、单张≤5MB、最多3张</view>
+    <view class="err-text" wx:if="{{imageError}}">{{imageError}}</view>
+  </view>
+
+  <view class="card row between">
+    <view>
+      <view class="label no-margin">匿名发布</view>
+      <view class="muted">开启后对外仅显示「匿名用户」</view>
+    </view>
+    <switch checked="{{is_anonymous}}" color="#FF7043" bindchange="onAnonymous" />
+  </view>
+
+  <view class="notice" wx:if="{{draftNotice}}">{{draftNotice}}</view>
+  <view class="err-banner" wx:if="{{submitError}}">{{submitError}}</view>
+
+  <button class="btn-primary submit" disabled="{{submitting || charCount > 300 || charCount === 0 || score === 0}}"
+    bindtap="onSubmit">
+    {{submitting ? '提交中…' : (charCount > 300 ? '内容超过300字' : '提交评价')}}
+  </button>
+</view>

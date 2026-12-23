@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="card user-card" wx:if="{{user}}">
+    <view class="avatar">{{avatarChar}}</view>
+    <view>
+      <view class="title">{{user.nickname || '同学'}}</view>
+      <view class="muted">{{roleText}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{!user}}">
+    <view class="card intro">
+      <view class="title">欢迎使用食堂菜品评价</view>
+      <view class="muted" style="margin-top:16rpx;">未登录也可浏览食堂、窗口、菜品、搜索与好评榜；发布评价、点赞、我的评价与删除需登录。</view>
+    </view>
+    <button class="btn-primary" loading="{{loading}}" bindtap="doLogin">微信一键登录</button>
+  </block>
+
+  <block wx:else>
+    <view class="card menu-item" bindtap="goMine">我的评价 <text class="arrow">›</text></view>
+    <view class="card menu-item" wx:if="{{user.role === 'window_admin'}}" bindtap="goMerchant">窗口工作台 <text class="arrow">›</text></view>
+    <view class="card menu-item" wx:if="{{user.role === 'sys_admin'}}" bindtap="goAdmin">后台审核台 <text class="arrow">›</text></view>
+    <button class="btn-ghost logout" bindtap="doLogout">退出登录</button>
+  </block>
+</view>

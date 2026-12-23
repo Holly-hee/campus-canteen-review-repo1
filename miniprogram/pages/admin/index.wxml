@@ -1,0 +1,32 @@
+<view class="page">
+  <view class="tabs">
+    <view class="tab {{tab === 'pending' ? 'active' : ''}}" data-tab="pending" bindtap="switchTab">待审核</view>
+    <view class="tab {{tab === 'logs' ? 'active' : ''}}" data-tab="logs" bindtap="switchTab">审核留痕</view>
+  </view>
+
+  <block wx:if="{{tab === 'pending'}}">
+    <empty-state wx:if="{{!loading && !pending.length}}" text="暂无待审核评价" icon="✅" />
+    <view class="card" wx:for="{{pending}}" wx:key="review_id">
+      <view class="dish-name">{{item.dish_name}}</view>
+      <review-card review="{{item}}" showDelete="{{false}}" />
+      <view class="row ops">
+        <button class="btn-ghost pass" data-id="{{item.review_id}}" bindtap="onApprove">通过</button>
+        <button class="btn-ghost reject" data-id="{{item.review_id}}" bindtap="onReject">驳回</button>
+        <view class="reveal" data-id="{{item.review_id}}" bindtap="onReveal">反查身份</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <empty-state wx:if="{{!loading && !logs.length}}" text="暂无审核记录" />
+    <view class="card log-item" wx:for="{{logs}}" wx:key="log_id">
+      <view class="row between">
+        <text class="tag {{item.result === 'approved' ? 'approved' : 'rejected'}}">{{item.resultText}}</text>
+        <text class="muted">{{item.timeText}}</text>
+      </view>
+      <view class="log-line">评价：{{item.review_id}}</view>
+      <view class="log-line">审核人：{{item.admin_id}}</view>
+      <view class="log-line" wx:if="{{item.reason}}">原因：{{item.reason}}</view>
+    </view>
+  </block>
+</view>

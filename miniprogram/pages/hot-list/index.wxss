@@ -1,0 +1,6 @@
+.hint { font-size: 24rpx; color: #8A8F99; margin: 4rpx 4rpx 20rpx; }
+.rank-row { display: flex; align-items: center; padding: 24rpx; }
+.rank-no { width: 60rpx; height: 60rpx; border-radius: 16rpx; background: #F1F2F5; color: #7A808B; font-size: 30rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-right: 22rpx; }
+.rank-no.top { background: #FFF0E2; color: #E64A19; }
+.rank-main { flex: 1; }
+.score { color: #FF8F00; font-weight: 700; font-size: 30rpx; }

@@ -1,0 +1,18 @@
+<view class="page">
+  <view class="hint">按平均分降序排列，仅展示有效评价数 ≥ 3 的菜品</view>
+  <empty-state wx:if="{{!loading && !list.length}}" text="暂无上榜菜品" icon="🏆" />
+  <view class="card rank-row" wx:for="{{list}}" wx:key="dish_id"
+    data-id="{{item.dish_id}}" bindtap="goDish">
+    <view class="rank-no {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+    <view class="rank-main">
+      <view class="row between">
+        <text class="title">{{item.name}}</text>
+        <text class="score">★ {{item.avg_score}}</text>
+      </view>
+      <view class="row between muted">
+        <text>{{item.review_count}} 人评价</text>
+        <text>¥{{item.priceText}}</text>
+      </view>
+    </view>
+  </view>
+</view>

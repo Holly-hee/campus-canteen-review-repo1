@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="skeleton-box" wx:if="{{loading}}">
+    <view class="skeleton sk-title"></view>
+    <view class="skeleton sk-line"></view>
+    <view class="skeleton sk-card"></view>
+  </view>
+  <block wx:else>
+    <view class="card dish-hero">
+      <view class="row between">
+        <view class="title hero-name">{{dish.name}}</view>
+        <view class="price">¥{{priceText}}</view>
+      </view>
+      <view class="muted">{{windowName}} · {{canteenName}}</view>
+      <view class="stat-bar">
+        <view class="stat-item">
+          <view class="stat-num">{{scoreText}}</view>
+          <view class="muted">平均分</view>
+        </view>
+        <view class="stat-item">
+          <view class="stat-num">{{dish.review_count || 0}}</view>
+          <view class="muted">评价人数</view>
+        </view>
+        <button class="btn-primary publish-btn" bindtap="goPublish">写评价</button>
+      </view>
+    </view>
+
+    <view class="section-title">全部评价（{{reviews.length}}）</view>
+    <empty-state wx:if="{{!reviews.length}}" text="暂无评价，快来写第一条吧" />
+    <review-card wx:for="{{reviews}}" wx:key="review_id"
+      review="{{item}}"
+      liked="{{item.liked}}"
+      showDelete="{{true}}"
+      bind:like="onLike"
+      bind:delete="onDelete" />
+  </block>
+</view>

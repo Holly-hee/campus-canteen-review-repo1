@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "菜品详情",
+  "usingComponents": {
+    "review-card": "/components/review-card/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

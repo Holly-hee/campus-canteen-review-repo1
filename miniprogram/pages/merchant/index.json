@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "窗口工作台",
+  "usingComponents": {
+    "review-card": "/components/review-card/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

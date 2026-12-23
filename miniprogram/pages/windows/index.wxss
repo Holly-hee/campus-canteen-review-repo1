@@ -1,0 +1,8 @@
+.dish-row { display: flex; align-items: center; padding: 24rpx; }
+.dish-thumb { width: 108rpx; height: 108rpx; border-radius: 16rpx; background: linear-gradient(135deg, #FFE0CC, #FFC7A8); color: #E64A19; font-size: 44rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; flex-shrink: 0; }
+.dish-main { flex: 1; min-width: 0; }
+.price { color: #E64A19; font-weight: 700; font-size: 30rpx; }
+.stat-row { margin-top: 14rpx; }
+.score { color: #FF8F00; font-weight: 600; font-size: 25rpx; }
+.skeleton-card { background: #fff; border-radius: 20rpx; padding: 28rpx; }
+.sk-line { height: 40rpx; margin-bottom: 16rpx; }

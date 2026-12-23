@@ -1,0 +1,42 @@
+<view class="page">
+  <view class="tabs">
+    <view class="tab {{tab === 'dishes' ? 'active' : ''}}" data-tab="dishes" bindtap="switchTab">新增菜品</view>
+    <view class="tab {{tab === 'reviews' ? 'active' : ''}}" data-tab="reviews" bindtap="switchTab">本窗口评价</view>
+  </view>
+
+  <block wx:if="{{tab === 'dishes'}}">
+    <view class="card">
+      <view class="label">菜品名称</view>
+      <input class="field" value="{{name}}" placeholder="请输入菜品名称" bindinput="onName" />
+      <view class="label">价格（元）</view>
+      <input class="field" type="digit" value="{{price}}" placeholder="如 12.00" bindinput="onPrice" />
+      <view class="label">菜品图片</view>
+      <view class="img-grid">
+        <view class="img-box" wx:for="{{images}}" wx:key="file_id">
+          <image src="{{item.path}}" mode="aspectFill" class="img-preview" />
+        </view>
+        <view class="img-add" wx:if="{{images.length < 3}}" bindtap="chooseImages">＋</view>
+      </view>
+      <view class="muted tip">支持jpg/png、单张≤5MB、最多3张</view>
+      <view class="err" wx:if="{{formError}}">{{formError}}</view>
+      <button class="btn-primary submit" loading="{{submitting}}" bindtap="submitDish">上架菜品</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="filter-row">
+      <view class="chip {{!onlyBad ? 'active' : ''}}" data-bad="false" bindtap="setFilter">全部</view>
+      <view class="chip {{onlyBad ? 'active' : ''}}" data-bad="true" bindtap="setFilter">差评（≤2星）</view>
+    </view>
+    <empty-state wx:if="{{!loading && !reviews.length}}" text="{{onlyBad ? '暂无差评' : '暂无评价'}}" />
+    <view wx:for="{{reviews}}" wx:key="review_id">
+      <view class="dish-link" data-id="{{item.dish_id}}" bindtap="goDish">{{item.dish_name}} ›</view>
+      <review-card review="{{item}}"
+        showReplyInput="{{true}}"
+        showReplyActions="{{true}}"
+        bind:replyadd="onReplyAdd"
+        bind:replyedit="onReplyEdit"
+        bind:replydelete="onReplyDelete" />
+    </view>
+  </block>
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "好评榜",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index"
+  }
+}

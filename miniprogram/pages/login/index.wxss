@@ -1,0 +1,6 @@
+.user-card { display: flex; align-items: center; }
+.avatar { width: 104rpx; height: 104rpx; border-radius: 50%; background: #FFE9DE; color: #E64A19; font-size: 44rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
+.intro { margin-bottom: 28rpx; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; font-size: 30rpx; padding: 32rpx 28rpx; }
+.arrow { color: #C4C8D0; font-size: 40rpx; }
+.logout { margin-top: 20rpx; width: 100%; }
