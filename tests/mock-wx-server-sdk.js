@@ -96,6 +96,11 @@ function makeQuery(name, where = {}) {
 
 const db = {
   command: _,
+  async createCollection(name) {
+    if (store.has(name)) throw new Error('collection already exists');
+    store.set(name, []);
+    return { errorCode: 0 };
+  },
   collection(name) {
     return {
       ...makeQuery(name),
