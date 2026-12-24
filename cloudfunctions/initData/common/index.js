@@ -1,5 +1,15 @@
-const cloud = require('wx-server-sdk');
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const tcb = require('@cloudbase/node-sdk');
+const app = tcb.init({ env: tcb.SYMBOL_CURRENT_ENV });
+const cloud = {
+  DYNAMIC_CURRENT_ENV: tcb.SYMBOL_CURRENT_ENV,
+  init() {},
+  database: () => { const d = app.database(); if (!d.createCollection) d.createCollection = async () => ({}); return d; },
+  getWXContext: () => ({ OPENID: process.env.WX_OPENID || '', APPID: process.env.WX_APPID || '', UNIONID: process.env.WX_UNIONID || '' }),
+  callFunction: (args) => app.callFunction(args),
+  uploadFile: (args) => app.uploadFile(args),
+  getTempFileURL: (args) => app.getTempFileURL(args),
+  downloadFile: (args) => app.downloadFile(args),
+};
 const db = cloud.database();
 const _ = db.command;
 
