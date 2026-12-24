@@ -22,8 +22,8 @@
 │   ├── components/                # review-card、empty-state
 │   ├── pages/                     # index、windows、dish、publish、search、my-reviews、hot-list、login
 │   └── packageAdmin/              # 管理端分包：merchant（窗口工作台）、admin（审核台）
-├── cloudfunctions/                # 微信云开发云函数（Node.js 16）
-│   ├── _shared/index.js           # 公共库：鉴权、校验、匿名过滤、统计重算、审核留痕
+├── cloudfunctions/                # 微信云开发云函数（云函数 V2 / Node.js 24，@cloudbase/node-sdk 4.x）
+│   ├── _shared/index.js           # 公共库：V2 SDK 适配层、鉴权、校验、匿名过滤、统计重算、审核留痕
 │   ├── login / catalog / review / interaction / search
 │   ├── rank / moderation / merchant / initData
 │   └── */common/index.js          # 由 scripts/build-cloudfunctions.js 同步生成
@@ -84,3 +84,27 @@ powershell -ExecutionPolicy Bypass -File scripts/set-repo-public.ps1 -Platform g
 git remote add origin <你的仓库URL>
 git push -u origin main
 ```
+
+## 提交记录与 AI 参与说明
+
+| 提交 | 说明 | AI 参与 |
+| --- | --- | --- |
+| `b850657` | 阶段2设计与实现（仓库1，公开）：模块划分、数据模型、前端页面与 10 个云函数 | 否 |
+| `4995527` | 补齐分包、筛选、权限与幂等修复并增加本地验收回归测试（44 条断言） | 否 |
+| `e38fd59` | 增加 bootstrap 一键初始化云函数并更新快速开始指引 | 否 |
+| `e7852a9` / `e72dc5c` | 增加通用 GitHub API 同步脚本、处理中文路径 | 否 |
+| `e003f7f` | 明确逐集合数据库权限表 | 否 |
+| `36c7df2` | 接入 CloudBase 环境并配置云函数部署与一键初始化 | 否 |
+| `33337fd` | **适配云函数 V2 运行时**：公共库迁移至 `@cloudbase/node-sdk` 4.x + `CLOUDBASE_APIKEY` 注入，根治 `missing secretId` | **是（AI 参与）** |
+| 测试桥接提交 | `tests/run.js` 补充 `@cloudbase/node-sdk` 兼容桥接，使 44 条本地回归断言在 V2 迁移后继续通过 | **是（AI 参与）** |
+
+> 说明：本环境使用云函数 V2（PG 模式），运行时不再自动下发 `TENCENTCLOUD_SECRETID`。`33337fd` 由 AI 辅助定位该根因并实现 SDK 适配层，业务代码零改动；管理员 API Key 仅通过云端函数环境变量 `CLOUDBASE_APIKEY` 注入，不写入仓库。
+
+## 已知限制 / 暂未实现
+
+- **云函数 V2 凭证依赖**：换用其他云环境或重新部署导致环境变量丢失时，需重新为 10 个函数注入 `CLOUDBASE_APIKEY`（管理员凭证，勿入库）；V1 环境可将 `cloudfunctions/*/common/index.js` 与 `_shared/index.js` 恢复为 `wx-server-sdk`。
+- **云存储未开通**：`review` 的 `uploadFile`（图片 base64 上传）在 `STORAGE_BUCKET_NOT_FOUND` 时会失败；当前示例评价以 `image_file_ids` 占位，需在云开发控制台开通云存储后图片上传才可用。
+- **定时对账未自动触发**：云函数 V2 暂不支持定时触发器，`rank` 的 `reconcile`（统计对账）需手动调用，未配置定时自动执行。
+- **搜索为精确/前缀快照匹配**：基于 `search_index` 集合，菜品改名时由 `Catalog` 同步重建；未实现分词、模糊容错与拼音搜索。
+- **图片内容安全审核**：`moderation` 仅覆盖文字评论，未接入 `security.imgSecCheck` 等图片鉴黄接口。
+- **真实支付/订单、推送订阅消息、多端账号体系**：均不在本项目范围内，未实现。

@@ -5,7 +5,15 @@ const path = require('path');
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === 'wx-server-sdk') return mock.cloud;
+  if (request === '@cloudbase/node-sdk') {
+    return { SYMBOL_CURRENT_ENV: 'mock-env', init: () => mock.cloud };
+  }
   return originalLoad.apply(this, arguments);
+};
+
+const setOpenid = (openid) => {
+  process.env.WX_OPENID = openid;
+  mock.setOpenid(openid);
 };
 
 const call = (name, data) => mock.cloud.callFunction({ name, data }).then((r) => r.result);
@@ -17,7 +25,7 @@ function assert(cond, msg) {
 
 async function main() {
   mock.reset();
-  const { store, setOpenid } = mock;
+  const { store } = mock;
 
   // 学生登录（第12条相关）
   setOpenid('oid_s1');
