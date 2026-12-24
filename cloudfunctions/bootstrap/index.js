@@ -43,9 +43,8 @@ const COLLECTIONS = [
   'like_record', 'reply', 'audit_log', 'search_index',
 ];
 
-exports.main = async () => {
+exports.main = async (event = {}) => {
   const viewer = await getViewer();
-  if (!viewer) return fail(CODE.UNAUTHORIZED, '无法获取微信身份，请先打开小程序完成登录');
 
   // 自动创建全部集合（已存在则忽略）
   const created = [];
@@ -58,10 +57,22 @@ exports.main = async () => {
     }
   }
 
-  // 将当前调用者提升为 sys_admin，便于立即体验审核台与工作台
-  await db.collection('user').where({ user_id: viewer.user_id }).update({
-    data: { role: 'sys_admin', nickname: viewer.nickname || '管理员' },
-  });
+  // 将当前调用者（或指定 openid 的用户）提升为 sys_admin，便于立即体验审核台与工作台
+  let adminUserId = '';
+  if (viewer) {
+    adminUserId = viewer.user_id;
+    await db.collection('user').where({ user_id: viewer.user_id }).update({
+      data: { role: 'sys_admin', nickname: viewer.nickname || '管理员' },
+    });
+  } else if (event.openid) {
+    const found = await db.collection('user').where({ openid: event.openid }).limit(1).get();
+    adminUserId = found.data[0] ? found.data[0].user_id : '';
+    if (adminUserId) {
+      await db.collection('user').where({ user_id: adminUserId }).update({
+        data: { role: 'sys_admin' },
+      });
+    }
+  }
 
   for (const c of CANTEENS) await upsert('canteen', 'canteen_id', c);
   for (const w of WINDOWS) {
@@ -96,6 +107,6 @@ exports.main = async () => {
     dishes: DISHES.length,
     reviews_imported: imported,
     collections_created: created,
-    admin_user_id: viewer.user_id,
+    admin_user_id: adminUserId,
   });
 };

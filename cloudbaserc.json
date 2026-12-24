@@ -1,0 +1,16 @@
+{
+  "envId": "embarrassing-lobster-d7ab451fe36",
+  "functionRoot": "cloudfunctions/",
+  "functions": [
+    { "name": "bootstrap", "timeout": 60, "memorySize": 1024, "installDependency": true },
+    { "name": "login", "timeout": 10, "memorySize": 1024, "installDependency": true },
+    { "name": "catalog", "timeout": 10, "memorySize": 1024, "installDependency": true },
+    { "name": "review", "timeout": 20, "memorySize": 1024, "installDependency": true },
+    { "name": "interaction", "timeout": 10, "memorySize": 1024, "installDependency": true },
+    { "name": "search", "timeout": 10, "memorySize": 1024, "installDependency": true },
+    { "name": "rank", "timeout": 20, "memorySize": 1024, "installDependency": true },
+    { "name": "moderation", "timeout": 20, "memorySize": 1024, "installDependency": true },
+    { "name": "merchant", "timeout": 20, "memorySize": 1024, "installDependency": true },
+    { "name": "initData", "timeout": 60, "memorySize": 1024, "installDependency": true }
+  ]
+}
